@@ -353,8 +353,29 @@
     var ids = (el.dataset.ids || '').split(',').filter(Boolean);
     var staff = el.dataset.staff === '1';
     var list = ids.length ? window.DOCTORS.filter(function (d) { return ids.indexOf(d.id) >= 0; }) : window.DOCTORS.filter(function (d) { return !!d.staff === staff; });
+    var rest = limit ? list.slice(limit) : [];
     if (limit) list = list.slice(0, limit);
     el.innerHTML = list.map(doctorCard).join('');
+    /* data-more (главная): под карточками по центру — кружки остальных специалистов, их специальности и кнопка
+       «Смотреть всех врачей», чтобы не возвращаться к кнопке «Все врачи» наверху */
+    if (el.dataset.more && rest.length) {
+      var all = list.length + rest.length;
+      // специальности остальных; если таких несколько — во множественном числе («офтальмологи», «медицинские сёстры»)
+      var specN = {};
+      rest.forEach(function (d) { var s = d.spec[0].toLowerCase(); specN[s] = (specN[s] || 0) + 1; });
+      var specs = Object.keys(specN).map(function (s) {
+        if (specN[s] < 2) return s;
+        if (s === 'медицинская сестра') return 'медицинские сёстры';
+        return /^[а-яё]+олог$/.test(s) ? s + 'и' : s;
+      });
+      if (specs.length > 1) specs = [specs.slice(0, -1).join(', ') + ' и ' + specs[specs.length - 1]];
+      var faces = rest.slice(0, 5).map(function (d) {
+        return '<a href="' + el.dataset.more + '#doc-' + d.id + '" title="' + esc(d.name) + '">' + photo(d.ava || d.photo, 'ph--round', d.name) + '</a>';
+      }).join('') + (rest.length > 5 ? '<span class="doctors-more__count">+' + (rest.length - 5) + '</span>' : '');
+      el.insertAdjacentHTML('afterend', '<div class="doctors-more"><div class="doctors-more__faces">' + faces + '</div>' +
+        '<p>Ещё ' + plural(rest.length, 'специалист', 'специалиста', 'специалистов') + ': ' + esc(specs.join(', ')) + '</p>' +
+        '<a href="' + el.dataset.more + '" class="btn btn--primary">Смотреть всех врачей (' + all + ')</a></div>');
+    }
   }
 
   function renderPackages(el) {
