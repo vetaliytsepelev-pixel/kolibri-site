@@ -720,3 +720,8 @@ html[class*="a11y-c-"] body *:not(.a11y-bar *)::before, html[class*="a11y-c-"] b
 .doc-table th { text-align: left; background: var(--l100); color: var(--p900); padding: 10px 12px; }
 .doc-table td { padding: 10px 12px; border-bottom: 1px solid var(--l200); vertical-align: top; }
 .doc-page ul.doc-list--plain { list-style: none; padding-left: 0; }
+
+/* объявление под шапкой и полоса предпросмотра (админка, 02.12.2026) */
+.announce { background: var(--p600); color: #fff; font-weight: 700; text-align: center; padding: 10px 0; font-size: 16px; }
+.preview-bar { position: sticky; top: 0; z-index: 60; background: #ffd970; color: #2a2340; text-align: center; padding: 8px 16px; font-size: 15px; font-weight: 700; }
+.preview-bar a { color: #2a2340; text-decoration: underline; margin-left: 8px; }

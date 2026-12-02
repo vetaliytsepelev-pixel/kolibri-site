@@ -574,7 +574,19 @@
     el.innerHTML = '<iframe src="https://yandex.ru/map-widget/v1/?ll=' + ll + '&z=16&pt=' + ll + '%2Cpm2vvl&l=map" title="Карта: ' + esc(C.addressShort) + '" allowfullscreen loading="lazy"></iframe>';
   }
 
-  var RENDER = { doctors: renderDoctors, packages: renderPackages, pricetable: renderPriceTable, news: renderNews, articles: renderArticles, reviews: renderReviews, uzi: renderUzi, directions: renderDirections, dirnav: renderDirectionsNav, hours: renderHours, map: renderMap };
+  /* Галерея, скан прейскуранта, строка под прайсом — из data.js (а на хостинге — из js/content.js, его пишет админка) */
+  function renderGallery(el) {
+    el.innerHTML = (window.GALLERY || []).map(function (g) { return photo(g.photo, '', g.alt); }).join('');
+  }
+  function renderPriceDoc(el) {
+    var p = window.PRICE_DOC; if (!p || !p.file) return;
+    el.innerHTML = '<a href="' + esc(p.file) + '" target="_blank" rel="noopener">скан документа (PDF' + (p.size ? ', ' + esc(p.size) : '') + ')</a>';
+  }
+  function renderPriceNote(el) {
+    var p = window.PRICE_DOC; if (!p || !p.note) return;
+    el.innerHTML = esc(p.note).replace('{телефон}', '<a href="' + C.phoneHref + '">' + esc(C.phone) + '</a>');
+  }
+  var RENDER = { gallery: renderGallery, pricedoc: renderPriceDoc, pricenote: renderPriceNote, doctors: renderDoctors, packages: renderPackages, pricetable: renderPriceTable, news: renderNews, articles: renderArticles, reviews: renderReviews, uzi: renderUzi, directions: renderDirections, dirnav: renderDirectionsNav, hours: renderHours, map: renderMap };
 
   /* ---------- Фото: локальный файл → генератор ---------- */
   var queue = [], active = 0, MAX = 2;
@@ -634,7 +646,21 @@
     document.body.insertAdjacentHTML('afterbegin', renderHeader());
     document.body.insertAdjacentHTML('beforeend', renderFooter() + renderModals());
 
+    // объявление под шапкой (админка → «Объявление»)
+    var A = window.ANNOUNCE;
+    if (A && A.on && A.text) document.querySelector('.header').insertAdjacentHTML('afterend', '<div class="announce" role="status"><div class="container">' + esc(A.text) + '</div></div>');
+    // предпросмотр из админки: так сайт будет выглядеть после публикации
+    if (window.KOLIBRI_PREVIEW) document.body.insertAdjacentHTML('afterbegin', '<div class="preview-bar">Предпросмотр: так сайт будет выглядеть после публикации. <a href="?preview=0">Выйти из предпросмотра</a></div>');
     document.querySelectorAll('[data-render]').forEach(function (el) { var fn = RENDER[el.dataset.render]; if (fn) fn(el); });
+    // число специалистов (врачи и медсёстры, без администраторов) — считается само
+    document.querySelectorAll('[data-count="specialists"]').forEach(function (el) {
+      var n = window.DOCTORS.filter(function (d) { return !d.staff; }).length, w = plural(n, 'специалист', 'специалиста', 'специалистов').replace(/^\d+ /, '');
+      el.textContent = n;
+      var lab = el.nextElementSibling; if (lab) lab.textContent = lab.textContent.replace(/^специалист[а-я]*/, w);
+    });
+    // телефон в текстах страниц: если в админке сменили номер — заменяем и в ссылках, набранных в HTML
+    var TEL0 = 'tel:+79781300030';
+    if (C.phoneHref && C.phoneHref !== TEL0) document.querySelectorAll('a[href="' + TEL0 + '"]').forEach(function (a) { a.href = C.phoneHref; a.innerHTML = a.innerHTML.replace('+7 (978) 130-00-30', esc(C.phone)); });
     document.querySelectorAll('.slider').forEach(initSlider);
     loadPhotos();
 
