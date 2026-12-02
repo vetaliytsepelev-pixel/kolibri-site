@@ -264,6 +264,8 @@ p { margin: 0 0 1em; }
 .doctor__exp { display: inline-block; margin: 0 auto 8px; }
 .doctor__spec { color: var(--muted); font-size: 14px; margin-bottom: 16px; flex: 1; }
 .doctor__spec span { display: inline-block; padding: 2px 8px; }
+/* несколько специальностей — через точку: «Педиатр • Детский кардиолог» (просьба пользователя 02.12.2026) */
+.doctor__spec span + span::before { content: "•"; margin-right: 8px; margin-left: -6px; color: var(--muted); }
 .doctor__actions { display: grid; gap: 8px; }
 .doctors-wrap { padding-top: 26px; }
 /* главная: под 8 карточками — «ещё N специалистов» и кнопка ко всем врачам */
