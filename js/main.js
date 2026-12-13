@@ -82,7 +82,7 @@
       '<p>Детская клиника в Симферопольском районе: педиатрия и неонатология, сопровождение недоношенных детей, УЗИ экспертного класса пациентам от 0 до 99 лет, вакцинация с рождения.</p>' +
       social() + '</div>' +
       '<div><h4>Пациентам</h4><ul><li><a href="pacientam.html">Информация для пациентов</a></li><li><a href="vrachi.html">Врачи</a></li><li><a href="uslugi.html">Услуги</a></li><li><a href="uzi.html">УЗИ-диагностика</a></li><li><a href="ceny.html">Программы и цены</a></li><li><a href="poleznoe.html">Полезное</a></li></ul></div>' +
-      '<div><h4>Клиника</h4><ul><li><a href="o-klinike.html">О клинике</a></li><li><a href="index.html#reviews">Отзывы</a></li><li><a href="o-klinike.html#docs">Документы и лицензии</a></li><li><a href="kontakty.html">Контакты</a></li></ul></div>' +
+      '<div><h4>Клиника</h4><ul><li><a href="o-klinike.html">О клинике</a></li><li><a href="index.html#reviews">Отзывы</a></li><li><a href="o-klinike.html#docs">Документы и лицензии</a></li><li><a href="vakansii.html">Вакансии</a></li><li><a href="kontakty.html">Контакты</a></li></ul></div>' +
       '<div><h4>Контакты</h4><p>' + esc(C.addressFull) + '</p><p><a href="' + C.phoneHref + '"><b>' + esc(C.phone) + '</b></a><br><a href="mailto:' + C.email + '">' + C.email + '</a></p><div class="hours">' + hours + '</div></div>' +
       '</div>' +
       '<div class="footer__warn">ИМЕЮТСЯ ПРОТИВОПОКАЗАНИЯ. НЕОБХОДИМА КОНСУЛЬТАЦИЯ СПЕЦИАЛИСТА</div>' +
@@ -231,7 +231,7 @@
     ['Политика в отношении обработки персональных данных', 'politika.html', 'персональные данные конфиденциальность'],
     ['Выписка из реестра лицензий', 'docs/vypiska-licenzii.pdf', 'лицензия'],
     ['Выписка из ЕГРИП', 'docs/vypiska-egrip.pdf', 'егрип огрнип'],
-    ['Вакансии', 'pacientam.html#vakansii', 'работа вакансия'],
+    ['Вакансии', 'vakansii.html', 'работа вакансия'],
     ['Согласие на обработку персональных данных', 'soglasie.html', 'персональные данные согласие']
   ];
   var searchIndex = null;
@@ -584,6 +584,15 @@
   function renderGallery(el) {
     el.innerHTML = (window.GALLERY || []).map(function (g) { return photo(g.photo, '', g.alt); }).join('');
   }
+  /* Вакансии (vakansii.html): пусто — «вакансий нет» */
+  function renderVacancies(el) {
+    var V = window.VACANCIES || [];
+    if (!V.length) { el.innerHTML = '<p>В настоящее время в ' + esc(C.legalName || 'клинике') + ' вакансий нет.</p>'; return; }
+    el.innerHTML = V.map(function (v) {
+      return '<div class="vacancy"><h2>' + esc(v.title) + '</h2>' + (v.text || []).map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
+        '<p class="vacancy__contact"><b>Обращаться:</b> ' + (v.contact ? esc(v.contact) : '<a href="' + C.phoneHref + '">' + esc(C.phone) + '</a>, <a href="mailto:' + esc(C.email) + '">' + esc(C.email) + '</a>') + '</p></div>';
+    }).join('');
+  }
   function renderPriceDoc(el) {
     var p = window.PRICE_DOC; if (!p || !p.file) return;
     el.innerHTML = '<a href="' + esc(p.file) + '" target="_blank" rel="noopener">скан документа (PDF' + (p.size ? ', ' + esc(p.size) : '') + ')</a>';
@@ -592,7 +601,7 @@
     var p = window.PRICE_DOC; if (!p || !p.note) return;
     el.innerHTML = esc(p.note).replace('{телефон}', '<a href="' + C.phoneHref + '">' + esc(C.phone) + '</a>');
   }
-  var RENDER = { gallery: renderGallery, pricedoc: renderPriceDoc, pricenote: renderPriceNote, doctors: renderDoctors, packages: renderPackages, pricetable: renderPriceTable, news: renderNews, articles: renderArticles, reviews: renderReviews, uzi: renderUzi, directions: renderDirections, dirnav: renderDirectionsNav, hours: renderHours, map: renderMap };
+  var RENDER = { vacancies: renderVacancies, gallery: renderGallery, pricedoc: renderPriceDoc, pricenote: renderPriceNote, doctors: renderDoctors, packages: renderPackages, pricetable: renderPriceTable, news: renderNews, articles: renderArticles, reviews: renderReviews, uzi: renderUzi, directions: renderDirections, dirnav: renderDirectionsNav, hours: renderHours, map: renderMap };
 
   /* ---------- Фото: локальный файл → генератор ---------- */
   var queue = [], active = 0, MAX = 2;

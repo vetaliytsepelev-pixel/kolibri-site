@@ -731,3 +731,9 @@ html[class*="a11y-c-"] body *:not(.a11y-bar *)::before, html[class*="a11y-c-"] b
 .doc-modal__edu h3 + ul, .doc-modal__edu h3 + p { margin: 0 0 10px; }
 .doc-modal__edu ul { padding-left: 18px; }
 .doc-modal__edu li { margin: 3px 0; }
+
+/* вакансии (vakansii.html) */
+.vacancy { padding: 18px 20px; margin: 0 0 14px; background: var(--l50); border-radius: var(--radius-sm); }
+.vacancy h2 { margin: 0 0 8px; font-size: 20px; }
+.vacancy p { margin: 0 0 8px; }
+.vacancy__contact { margin-bottom: 0 !important; }
