@@ -86,7 +86,7 @@
       '<div><h4>Контакты</h4><p>' + esc(C.addressFull) + '</p><p><a href="' + C.phoneHref + '"><b>' + esc(C.phone) + '</b></a><br><a href="mailto:' + C.email + '">' + C.email + '</a></p><div class="hours">' + hours + '</div></div>' +
       '</div>' +
       '<div class="footer__warn">ИМЕЮТСЯ ПРОТИВОПОКАЗАНИЯ. НЕОБХОДИМА КОНСУЛЬТАЦИЯ СПЕЦИАЛИСТА</div>' +
-      '<div class="footer__bottom"><span>© 2026 ' + esc(C.name) + '. Информация на сайте не является публичной офертой.</span><span><a href="politika.html" style="margin-right:16px">Политика конфиденциальности</a><a href="app-concept.html" style="margin-right:16px">Концепция мобильного приложения</a>' + esc(C.site) + '</span></div>' +
+      '<div class="footer__bottom"><span>© 2026 ' + esc(C.name) + '. Информация на сайте не является публичной офертой.</span><span><a href="politika.html" style="margin-right:16px">Политика обработки персональных данных</a><a href="app-concept.html" style="margin-right:16px">Концепция мобильного приложения</a>' + esc(C.site) + '</span></div>' +
       // реквизиты и лицензия — отдельной строкой под копирайтом
       '<div class="footer__legal">' + [C.legalName && (esc(C.legalName) + (C.inn ? ', ИНН ' + esc(C.inn) : '') + (C.ogrnip ? ', ОГРНИП ' + esc(C.ogrnip) : '')), C.license && ('Лицензия на медицинскую деятельность № ' + esc(C.license) + (C.licenseDate ? ' от ' + esc(C.licenseDate) : '') + (C.licenseAuthority ? ', выдана ' + esc(C.licenseAuthority) : ''))].filter(Boolean).join('. ') + '.</div>' +
       '</div></footer>' +
@@ -228,7 +228,10 @@
     ['Стандарты и клинические рекомендации', 'pacientam.html#standarty', 'клинические рекомендации стандарты медицинской помощи'],
     ['Полезное: статьи для родителей', 'poleznoe.html', 'статьи советы полезное'],
     ['Контакты', 'kontakty.html', 'адрес телефон часы режим работы как доехать карта'],
-    ['Политика конфиденциальности', 'politika.html', 'персональные данные'],
+    ['Политика в отношении обработки персональных данных', 'politika.html', 'персональные данные конфиденциальность'],
+    ['Выписка из реестра лицензий', 'docs/vypiska-licenzii.pdf', 'лицензия'],
+    ['Выписка из ЕГРИП', 'docs/vypiska-egrip.pdf', 'егрип огрнип'],
+    ['Вакансии', 'pacientam.html#vakansii', 'работа вакансия'],
     ['Согласие на обработку персональных данных', 'soglasie.html', 'персональные данные согласие']
   ];
   var searchIndex = null;
@@ -332,6 +335,9 @@
       '<div><h2>' + esc(d.name) + '</h2><div class="doc-modal__spec">' + d.spec.map(esc).join(' · ') + '</div>' +
       '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">' + meta.join('') + '</div>' +
       '<div class="doc-modal__text">' + d.text.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</div>' +
+      ((d.edu && d.edu.length) || d.schedule ? '<div class="doc-modal__edu">' +
+        (d.edu && d.edu.length ? '<h3>Образование и квалификация</h3><ul>' + d.edu.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+        (d.schedule ? '<h3>График приёма</h3><p>' + esc(d.schedule) + '</p>' : '') + '</div>' : '') +
       '<a href="#" class="btn btn--primary" data-book="' + d.id + '">Записаться к врачу</a></div></div>';
     loadPhotos(document.getElementById('doctor-body'));
     openModal('modal-doctor');
@@ -659,6 +665,7 @@
       var lab = el.nextElementSibling; if (lab) lab.textContent = lab.textContent.replace(/^специалист[а-я]*/, w);
     });
     // телефон в текстах страниц: если в админке сменили номер — заменяем и в ссылках, набранных в HTML
+    if (C.email) document.querySelectorAll('[data-clinic="email"]').forEach(function (a) { a.href = 'mailto:' + C.email; a.textContent = C.email; });
     var TEL0 = 'tel:+79781300030';
     if (C.phoneHref && C.phoneHref !== TEL0) document.querySelectorAll('a[href="' + TEL0 + '"]').forEach(function (a) { a.href = C.phoneHref; a.innerHTML = a.innerHTML.replace('+7 (978) 130-00-30', esc(C.phone)); });
     document.querySelectorAll('.slider').forEach(initSlider);
